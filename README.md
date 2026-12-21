@@ -27,7 +27,7 @@ Published story: [Latinos in California are mad at Trump. Their votes for Democr
 
 ### Network-dependent data
 
-These files were excluded from version control due to file size limits. If missing, notebooks will try and fetch them over the network:
+If the files below are missing locally, the notebooks will try to download them. The first two are excluded from version control because of file size limits. The 2025 county files are included in the repo, and are downloaded only if you delete them or add a county.
 
 - `00_census.py`
   - Local expected file: `./inputs/census/tl_2020_06_tabblock20.zip`
@@ -35,6 +35,12 @@ These files were excluded from version control due to file size limits. If missi
 - `02b_results_2024.py`
   - Local expected file: `./inputs/statewide_db/srprec_state_g24_v01_shp.zip`
   - Fallback URL: `https://statewidedatabase.org/pub/data/G24/state/srprec_state_g24_v01_shp.zip`
+- `02a_results_2025.py` (three files per county)
+  - Local expected files, where `<county>` is the snake_case county name (for example, `los_angeles`) and `<fips>` is the three-digit county FIPS code (for example, `001` for Alameda):
+    - `./inputs/statewide_db/S25/<county>/c<fips>_s25_sov_data_by_s25_srprec.csv`
+    - `./inputs/statewide_db/S25/<county>/c<fips>_s25_voters_by_s25_srprec.csv`
+    - `./inputs/statewide_db/S25/<county>/srprec_<fips>_s25_v01.gpkg.zip`
+  - Fallback URLs: the same file names under `https://statewidedatabase.org/pub/data/S25/c<fips>/`
 
 ## Quick start
 
@@ -59,14 +65,27 @@ This project uses [Marimo](https://marimo.io/) (an interactive Python notebook) 
 
 After required inputs are in place under `./inputs/` (see above), run stages in order or use the combined recipe:
 
-| Step                 | Command                          | Purpose                                                            |
-| -------------------- | -------------------------------- | ------------------------------------------------------------------ |
-| CVAP / county bounds | `just generate-cvap-file`        | `00_census.py`                                                     |
-| Precinct geometries  | `just generate-precincts-file`   | `01_geography.py`                                                  |
-| Standardized results | `just generate-results-file`     | `02a_results_2025.py`, `02b_results_2024.py`                       |
-| Interpolation        | `just interpolate-cvap`          | `03_interpolation.py`                                              |
-| Analysis exports     | `just generate-analysis-exports` | `04_analysis.py`                                                   |
-| Full sequence        | `just generate-all-data`         | All of the above (also updates `vis/static/county_precincts.json`) |
+| Step                 | Command                              | Purpose                                                                                                   |
+| -------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| CVAP / county bounds | `just generate-cvap-file`            | `00_census.py`                                                                                            |
+| Precinct geometries  | `just generate-precincts-file`       | `01_geography.py`                                                                                         |
+| Standardized results | `just generate-results-file`         | `02a_results_2025.py`, `02b_results_2024.py`                                                              |
+| Interpolation        | `just interpolate-cvap`              | `03_interpolation.py`                                                                                     |
+| Analysis exports     | `just generate-analysis-exports`     | `04_analysis.py`                                                                                          |
+| Full sequence        | `just generate-all-data`             | All of the above (also updates `vis/static/county_precincts.json`)                                        |
+| Rerun without census | `just update-election-data`          | Same as the full sequence, but skips `00_census.py` and does not clear `outputs/`                         |
+| Map tiles (optional) | `just generate-demographics-pmtiles` | Converts the `04_analysis.py` GeoJSON into `vis/static/precinct_results_plus_demographics_blocks.pmtiles` |
+
+> [!WARNING]
+> `just generate-all-data` deletes the entire `outputs/` folder (`rm -rf outputs`) before it runs. Copy anything you want to keep out of `outputs/` first.
+
+`just update-election-data` reuses the existing census outputs (`county_bounds.geojson`, `cvap_tracts.gpkg`, `cvap_blocks.gpkg`), so run `just generate-cvap-file` or `just generate-all-data` at least once before using it.
+
+`just generate-demographics-pmtiles` has extra requirements:
+
+- It must run after `just generate-analysis-exports` (or `just generate-all-data`), because it reads `outputs/precinct_results_plus_demographics_blocks.geojson`.
+- It needs [Node.js](https://nodejs.org/) (for `npx mapshaper`) and [tippecanoe](https://github.com/felt/tippecanoe) (`brew install tippecanoe`).
+- It deletes the intermediate GeoJSON files from `outputs/` when it finishes.
 
 Individual notebooks can be opened interactively with `uv run marimo edit <notebook>.py`.
 
