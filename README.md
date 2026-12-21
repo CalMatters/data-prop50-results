@@ -7,7 +7,7 @@ Published story: [Latinos in California are mad at Trump. Their votes for Democr
 ## Data sources
 
 - Precinct results, geographic, and voter demographics files from the [Statewide Database](https://statewidedatabase.org/).
-- [Citizen Voting Age Population](https://www.census.gov/programs-surveys/decennial-census/about/voting-rights/cvap.html) (CVAP) disaggregated by the [Redistricting Voting Hub](https://redistrictingdatahub.org/dataset/california-cvap-data-disaggregated-to-the-2020-block-level-2024/).
+- [Citizen Voting Age Population](https://www.census.gov/programs-surveys/decennial-census/about/voting-rights/cvap.html) (CVAP) disaggregated by the [Redistricting Data Hub](https://redistrictingdatahub.org/dataset/california-cvap-data-disaggregated-to-the-2020-block-level-2024/).
 
 ### Filepaths
 
