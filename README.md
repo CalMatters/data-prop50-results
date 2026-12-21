@@ -1,25 +1,25 @@
-# Latino voters shifted towards Prop. 50. Here’s how we analyzed it. 
+# Latino voters shifted towards Prop. 50. Here’s how we analyzed it
 
-An analysis of 2025 election results for Prop. 50 using precinct-level data. This repository contains the **code and processing pipeline** used to build precinct-level datasets. For the full narrative methodology and findings framing, see [Show Your Work](https://calmatters.org/show-your-work/2026/05/latino-voters-shifted-towards-prop-50-heres-how-we-analyzed-it). 
+An analysis of 2025 election results for Prop. 50 using precinct-level data. This repository contains the **code and processing pipeline** used to build precinct-level datasets. For the full narrative methodology and findings framing, see [Show Your Work](https://calmatters.org/show-your-work/2026/05/latino-voters-shifted-towards-prop-50-heres-how-we-analyzed-it).
 
 Published story: [Latinos in California are mad at Trump. Their votes for Democrats’ gerrymandering show it](https://calmatters.org/politics/2026/05/california-latino-voters-prop50-analysis)
 
 ## Data sources
 
 - Precinct results, geographic, and voter demographics files from the [Statewide Database](https://statewidedatabase.org/).
-- [Census Voting Age Population](https://www.census.gov/programs-surveys/decennial-census/about/voting-rights/cvap.html) (CVAP) disaggregated by the [Redistricting Voting Hub](https://redistrictingdatahub.org/dataset/california-cvap-data-disaggregated-to-the-2020-block-level-2024/).
+- [Citizen Voting Age Population](https://www.census.gov/programs-surveys/decennial-census/about/voting-rights/cvap.html) (CVAP) disaggregated by the [Redistricting Voting Hub](https://redistrictingdatahub.org/dataset/california-cvap-data-disaggregated-to-the-2020-block-level-2024/).
 
 ### Filepaths
 
-- `./inputs/census/CVAP_2020-2024_ACS_csv_files.zip`  
+- `./inputs/census/CVAP_2020-2024_ACS_csv_files.zip`
   - Census CVAP special tabulation zip consumed by `00_census.py` (`CVAP_ZIPPED_DATA_FP`)
   - Data used for validation and experimentation
-- `./inputs/rdh/ca_cvap_2024_2020_b_csv/ca_cvap_2024_2020_b.csv`  
+- `./inputs/rdh/ca_cvap_2024_2020_b_csv/ca_cvap_2024_2020_b.csv`
   - Redistricting Data Hub 2024 CVAP block-level extract consumed by `00_census.py` (`RDH_CVAP_DATA_FP`)
   - Data used for interpolating precinct demographics
 - `./inputs/statewide_db/` General Election 2024 files
   - Expected core files used by `02b_results_2024.py`:
-    - Election results: `state_g24_sov_data_by_g24_srprec.zip` 
+    - Election results: `state_g24_sov_data_by_g24_srprec.zip`
     - Voter demographics: `state_g24_voters_by_g24_srprec.zip`
     - Precinct geographic boundaries: `srprec_state_g24_v01_shp.zip`
 - `./inputs/statewide_db/S25/` Special Election 2025 files
@@ -43,19 +43,21 @@ This project uses [Marimo](https://marimo.io/) (an interactive Python notebook) 
 ### Setup (first time only)
 
 1. **Install uv and just** (if not already installed):
-  ```bash
-   brew install uv
-   brew install just
-  ```
-2. **Install dependencies**:
-  ```bash
-   uv sync
-  ```
+
+```bash
+ brew install uv
+ brew install just
+```
+
+1. **Install dependencies**:
+
+```bash
+ uv sync
+```
 
 ### Run the pipeline
 
 After required inputs are in place under `./inputs/` (see above), run stages in order or use the combined recipe:
-
 
 | Step                 | Command                          | Purpose                                                            |
 | -------------------- | -------------------------------- | ------------------------------------------------------------------ |
@@ -65,7 +67,6 @@ After required inputs are in place under `./inputs/` (see above), run stages in 
 | Interpolation        | `just interpolate-cvap`          | `03_interpolation.py`                                              |
 | Analysis exports     | `just generate-analysis-exports` | `04_analysis.py`                                                   |
 | Full sequence        | `just generate-all-data`         | All of the above (also updates `vis/static/county_precincts.json`) |
-
 
 Individual notebooks can be opened interactively with `uv run marimo edit <notebook>.py`.
 
@@ -82,23 +83,34 @@ Individual notebooks can be opened interactively with `uv run marimo edit <noteb
 The notebooks follow a sequential pipeline:
 
 1. `00_census.py` — Census ETL: county bounds, CVAP by tract, CVAP by block
-  - Output: `outputs/county_bounds.geojson`, `outputs/cvap_tracts.gpkg`, `outputs/cvap_blocks.gpkg`  
-  - Run with: `just generate-cvap-file`
-2. `01_geography.py` — Processes precinct geographic files from all counties
-  - Output: `outputs/precincts.gpkg`  
-  - Run with: `just generate-precincts-file`
-3. `02a_results_2025.py` and `02b_results_2024.py` — Clean and standardize precinct-level election results
-  - Output: `02a` → `outputs/precinct_results.gpkg`; `02b` → `outputs/precinct_results_2024.gpkg`  
-  - Run with: `uv run marimo edit 02a_results_2025.py` or `uv run marimo edit 02b_results_2024.py` (interactive), or `just generate-results-file` to run both
-4. `03_interpolation.py` — Interpolates Census CVAP demographics to precincts and 2024 vote data to 2025 precincts
-  - Input: `outputs/precinct_results.gpkg`, `outputs/precinct_results_2024.gpkg`, `outputs/cvap_tracts.gpkg`, `outputs/cvap_blocks.gpkg`  
-  - Output: `outputs/precincts_results_cvap_tracts.gpkg`, `outputs/precincts_results_cvap_blocks.gpkg`, `outputs/precincts_2024_results_cvap_blocks.gpkg`
-5. `04_analysis.py` — Analysis and exports from interpolated datasets
-  - Input: merged/interpolated GeoPackages from `03_interpolation.py`  
-  - Output: `outputs/precinct_results_plus_demographics_*.gpkg`, `outputs/partner_export.csv`, GeoJSON used for optional map tiles (see notebook)
-6. `05_fact_check.py` — Fact-check workbook for story and methodology claims
-  - Input: `outputs/precincts_results_cvap_blocks.gpkg`, `outputs/precincts_2024_results_cvap_blocks.gpkg`, `inputs/statewide_db/state_g24_sr_blk_map.csv`
-  - Output: in-notebook verification text/metrics used to validate published statements (no data export)
+
+- Output: `outputs/county_bounds.geojson`, `outputs/cvap_tracts.gpkg`, `outputs/cvap_blocks.gpkg`
+- Run with: `just generate-cvap-file`
+
+1. `01_geography.py` — Processes precinct geographic files from all counties
+
+- Output: `outputs/precincts.gpkg`
+- Run with: `just generate-precincts-file`
+
+1. `02a_results_2025.py` and `02b_results_2024.py` — Clean and standardize precinct-level election results
+
+- Output: `02a` → `outputs/precinct_results.gpkg`; `02b` → `outputs/precinct_results_2024.gpkg`
+- Run with: `uv run marimo edit 02a_results_2025.py` or `uv run marimo edit 02b_results_2024.py` (interactive), or `just generate-results-file` to run both
+
+1. `03_interpolation.py` — Interpolates Census CVAP demographics to precincts and 2024 vote data to 2025 precincts
+
+- Input: `outputs/precinct_results.gpkg`, `outputs/precinct_results_2024.gpkg`, `outputs/cvap_tracts.gpkg`, `outputs/cvap_blocks.gpkg`
+- Output: `outputs/precincts_results_cvap_tracts.gpkg`, `outputs/precincts_results_cvap_blocks.gpkg`, `outputs/precincts_2024_results_cvap_blocks.gpkg`
+
+1. `04_analysis.py` — Analysis and exports from interpolated datasets
+
+- Input: merged/interpolated GeoPackages from `03_interpolation.py`
+- Output: `outputs/precinct_results_plus_demographics_*.gpkg`, `outputs/partner_export.csv`, GeoJSON used for optional map tiles (see notebook)
+
+1. `05_fact_check.py` — Fact-check workbook for story and methodology claims
+
+- Input: `outputs/precincts_results_cvap_blocks.gpkg`, `outputs/precincts_2024_results_cvap_blocks.gpkg`, `inputs/statewide_db/state_g24_sr_blk_map.csv`
+- Output: in-notebook verification text/metrics used to validate published statements (no data export)
 
 ### Notebooks
 
@@ -123,8 +135,8 @@ This opens the notebook in your browser, runs code interactively, and auto-saves
 
 Reproject the voting precincts from each county into NAD83/California Albers and normalize the properties for each feature (precinct) so that it has the following attributes:
 
-- `county` — The county containing the precinct  
-- `precinct_id` — The precinct ID from the county  
+- `county` — The county containing the precinct
+- `precinct_id` — The precinct ID from the county
 - `precinct_name` — The human-readable name included by the county, otherwise `None`
 
 #### `00_census.py` — Census ETL
@@ -139,8 +151,8 @@ Standardizes statewide election results into a consistent schema for downstream 
 
 Builds precinct-level analysis layers by combining election results with CVAP inputs and running tract/block interpolation workflows. The notebook includes:
 
-- Geometry/data validation and reprojection checks  
-- Merge audits and county-level mismatch diagnostics  
+- Geometry/data validation and reprojection checks
+- Merge audits and county-level mismatch diagnostics
 - Export of precinct-level CVAP-enriched outputs (including `outputs/precincts_2024_results_cvap_blocks.gpkg`)
 
 #### `04_analysis.py` — Demographics and precinct-level results analysis
@@ -155,7 +167,6 @@ Recomputes core published facts values from the merged precinct datasets. This n
 
 Generated files land in `outputs/` (gitignored except as noted). Typical artifacts:
 
-
 | File                                                  | Produced by           | Description                                                                       |
 | ----------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------- |
 | `county_bounds.geojson`                               | `00_census.py`        | California counties (EPSG:3310)                                                   |
@@ -169,7 +180,6 @@ Generated files land in `outputs/` (gitignored except as noted). Typical artifac
 | `partner_export.csv`                                  | `04_analysis.py`      | Tabular partner export (see data dictionary below)                                |
 | `precinct_results_plus_demographics_blocks.geojson`   | `04_analysis.py`      | Optional map/interactive intermediate                                             |
 
-
 **Note**: Most output files are gitignored (see `.gitignore`).
 
 ## Data dictionary (primary exports)
@@ -177,7 +187,6 @@ Generated files land in `outputs/` (gitignored except as noted). Typical artifac
 ### `partner_export.csv` (from `04_analysis.py`)
 
 Percent columns in the CSV are stored as **fractions** between 0 and 1 (for example, 0.5 for 50%), suitable for spreadsheets that format as percent.
-
 
 | Column                         | Description                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------- |
@@ -196,12 +205,11 @@ Percent columns in the CSV are stored as **fractions** between 0 and 1 (for exam
 | `plurality_racial_group`       | Plurality group where coded                                                               |
 | `largest_racial_group_pct`     | Share for the largest single CVAP group (fraction 0–1)                                    |
 
-
 ### Key GeoPackage layers
 
-- `**precincts.gpkg`** — Attributes: `county`, `precinct_id`, `precinct_name`; geometry in EPSG:3310.  
-- `**precinct_results.gpkg` / `precinct_results_2024.gpkg`** — Standardized vote and registration fields for 2025 and 2024 respectively; see notebook export lists in `02a_results_2025.py` and `02b_results_2024.py` for exact column names per vintage.  
-- `**precinct_results_plus_demographics_*.gpkg`** — Enriched analysis layers from `04_analysis.py` combining votes with interpolated CVAP demographics; column sets follow the analysis dataset configuration inside `04_analysis.py`.
+- **`precincts.gpkg`** — Attributes: `county`, `precinct_id`, `precinct_name`; geometry in EPSG:3310.
+- **`precinct_results.gpkg / precinct_results_2024.gpkg`** — Standardized vote and registration fields for 2025 and 2024 respectively; see notebook export lists in `02a_results_2025.py` and `02b_results_2024.py` for exact column names per vintage.
+- **`precinct_results_plus_demographics_*.gpkg`** — Enriched analysis layers from `04_analysis.py` combining votes with interpolated CVAP demographics; column sets follow the analysis dataset configuration inside `04_analysis.py`.
 
 For interpretation of demographic groupings, net shift, and limitations, rely on our [Show Your Work](https://calmatters.org/show-your-work/2026/05/latino-voters-shifted-towards-prop-50-heres-how-we-analyzed-it)
 
@@ -212,7 +220,7 @@ For interpretation of demographic groupings, net shift, and limitations, rely on
 
 ## Data use
 
-While the contents of this repo are shared under an Apache 2.0 license, CalMatters/The Markup would appreciate any credit or attribution you're willing to give. We're also interested to learn how you used it, so feel free to [send us a message](john@calmatters.org) or open an issue if you do. If you have any questions, feel free to [contact us](john@calmatters.org) as well.
+While the contents of this repo are shared under an Apache 2.0 license, CalMatters/The Markup would appreciate any credit or attribution you're willing to give. We're also interested to learn how you used it, so feel free to [send us a message](mailto:data@calmatters.org). If you have any questions, feel free to [contact us](mailto:data@calmatters.org) or open an issue.
 
 CalMatters is a nonpartisan, nonprofit journalism venture committed to explaining how California’s state Capitol works and why it matters.
 
