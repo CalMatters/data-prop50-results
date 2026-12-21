@@ -191,23 +191,23 @@ Generated files land in `outputs/` (gitignored except as noted). Typical artifac
 
 Percent columns in the CSV are stored as **fractions** between 0 and 1 (for example, 0.5 for 50%), suitable for spreadsheets that format as percent.
 
-| Column                         | Description                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `county`                       | County name                                                                               |
-| `precinct_id`                  | Precinct identifier (joined key)                                                          |
-| `total_votes_25`               | Total votes counted for Prop. 50 in the precinct                                          |
-| `yes_votes`, `no_votes`        | Vote counts for Yes / No on Prop. 50                                                      |
-| `yes_pct`, `no_pct`            | Yes / No shares of two-party vote (fractions 0–1)                                         |
-| `registered_voters`            | Registered voters where available from source data                                        |
-| `turnout`                      | Turnout measure used in analysis (fraction 0–1)                                           |
-| `total_votes_24`               | Total votes in 2024 presidential contest (interpolated to 2025 precinct where applicable) |
-| `dem_votes_24`, `rep_votes_24` | Democratic / Republican presidential votes (interpolated baseline)                        |
-| `dem_pct_24`, `rep_pct_24`     | Democratic / Republican presidential vote shares (fractions 0–1)                          |
-| `vote_shift`                   | TODO: define (formula, units, sign convention — e.g. positive = toward Yes)               |
-| `vote_shift_net`               | TODO: define (how it differs from `vote_shift`)                                           |
-| `majority_racial_group`        | CVAP-based majority racial/ethnic group label for the precinct                            |
-| `plurality_racial_group`       | Plurality group where coded                                                               |
-| `largest_racial_group_pct`     | Share for the largest single CVAP group (fraction 0–1)                                    |
+| Column                         | Description                                                                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `county`                       | County name                                                                                                                                                                                                                     |
+| `precinct_id`                  | Precinct identifier (joined key)                                                                                                                                                                                                |
+| `total_votes_25`               | Total votes counted for Prop. 50 in the precinct                                                                                                                                                                                |
+| `yes_votes`, `no_votes`        | Vote counts for Yes / No on Prop. 50                                                                                                                                                                                            |
+| `yes_pct`, `no_pct`            | Yes / No shares of two-party vote (fractions 0–1)                                                                                                                                                                               |
+| `registered_voters`            | Registered voters where available from source data                                                                                                                                                                              |
+| `turnout`                      | Turnout measure used in analysis (fraction 0–1)                                                                                                                                                                                 |
+| `total_votes_24`               | Total votes in 2024 presidential contest (interpolated to 2025 precinct where applicable)                                                                                                                                       |
+| `dem_votes_24`, `rep_votes_24` | Democratic / Republican presidential votes (interpolated baseline)                                                                                                                                                              |
+| `dem_pct_24`, `rep_pct_24`     | Democratic / Republican share of all 2024 presidential votes, including third-party votes (fractions 0–1)                                                                                                                       |
+| `vote_shift`                   | One-party shift: Prop. 50 Yes % minus 2024 Democratic presidential %. Positive means Yes outperformed Harris in the precinct. Stored as a fraction (0.052 = 5.2 percentage points).                                             |
+| `vote_shift_net`               | Net shift, the metric used in our analysis: (Prop. 50 Yes % − No %) minus (2024 Dem % − Rep %). Positive means the Yes margin was larger than Harris's margin over Trump. Stored as a fraction (0.052 = 5.2 percentage points). |
+| `majority_racial_group`        | CVAP-based majority racial/ethnic group label for the precinct                                                                                                                                                                  |
+| `plurality_racial_group`       | Plurality group where coded                                                                                                                                                                                                     |
+| `largest_racial_group_pct`     | Share for the largest single CVAP group (fraction 0–1)                                                                                                                                                                          |
 
 ### Key GeoPackage layers
 
@@ -216,11 +216,6 @@ Percent columns in the CSV are stored as **fractions** between 0 and 1 (for exam
 - **`precinct_results_plus_demographics_*.gpkg`** — Enriched analysis layers from `04_analysis.py` combining votes with interpolated CVAP demographics; column sets follow the analysis dataset configuration inside `04_analysis.py`.
 
 For interpretation of demographic groupings, net shift, and limitations, rely on our [Show Your Work](https://calmatters.org/show-your-work/2026/05/latino-voters-shifted-towards-prop-50-heres-how-we-analyzed-it)
-
-## Examples of Use
-
-- [Latinos in California are mad at Trump. Their votes for Democrats’ gerrymandering show it](https://calmatters.org/politics/2026/05/california-latino-voters-prop50-analysis/)
-- [Latino voters shifted towards Democrats on Prop. 50. Here’s how we analyzed it.](https://calmatters.org/show-your-work/2026/05/latino-voters-shifted-towards-prop-50-heres-how-we-analyzed-it/)
 
 ## Data use
 
